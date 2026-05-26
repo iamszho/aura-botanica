@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura Botanica — Jardinería Sustentable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: #1c2b1c; color: #f0e6d3; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #0f1a0f; }
+    ::-webkit-scrollbar-thumb { background: #4a7c59; border-radius: 3px; }
+    ::selection { background: rgba(74,124,89,0.35); }
+    button { font-family: 'Outfit', sans-serif; cursor: pointer; }
+    img { display: block; }
+    input, textarea, select { font-family: 'Outfit', sans-serif; }
+
+    /* ── Global hover/transition utilities ───────────────── */
+    .ab-card { transition: transform .25s ease, box-shadow .25s ease; }
+    .ab-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0,0,0,.4) !important; }
+    .ab-img-wrap img { transition: transform .4s ease; }
+    .ab-img-wrap:hover img { transform: scale(1.04); }
+    .ab-chip { transition: background .2s, color .2s, border-color .2s; }
+    .ab-chip:hover { background: #4a7c59 !important; color: #f0e6d3 !important; border-color: #4a7c59 !important; }
+    .ab-btn-p { transition: background .2s, transform .15s; }
+    .ab-btn-p:hover { background: #5d9a6e !important; transform: translateY(-1px); }
+    .ab-btn-o { transition: background .2s, transform .15s; }
+    .ab-btn-o:hover { background: rgba(74,124,89,.18) !important; transform: translateY(-1px); }
+    .ab-link { transition: color .2s; }
+    .ab-link:hover { color: #a8d5a2 !important; }
+    .ab-nav-link { transition: color .2s, border-color .2s; }
+    .ab-nav-link:hover { color: #a8d5a2 !important; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .ab-nav-links { display: none !important; }
+      .ab-nav-cta   { display: none !important; }
+      .ab-ham       { display: flex !important; }
+      .ab-hero-grid { flex-direction: column !important; }
+      .ab-hero-img  { display: none !important; }
+      .ab-two-col   { flex-direction: column !important; }
+      .ab-hide-mob  { display: none !important; }
+      .ab-pkg-grid  { flex-direction: column !important; align-items: center !important; }
+      .ab-steps-grid { flex-direction: column !important; }
+      .ab-gal-grid  { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (min-width: 861px) {
+      .ab-ham { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" src="js/Nav.jsx"></script>
+  <script type="text/babel" src="js/Footer.jsx"></script>
+  <script type="text/babel" src="js/Home.jsx"></script>
+  <script type="text/babel" src="js/Servicios.jsx"></script>
+  <script type="text/babel" src="js/Cotizador.jsx"></script>
+  <script type="text/babel" src="js/Nosotros.jsx"></script>
+  <script type="text/babel" src="js/Galeria.jsx"></script>
+  <script type="text/babel" src="js/Contacto.jsx"></script>
+  <script type="text/babel" src="js/Asesoria.jsx"></script>
+  <script type="text/babel" src="js/App.jsx"></script>
+</body>
+</html>

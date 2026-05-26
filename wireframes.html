@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Aura Botanica — Wireframes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0a0f0a; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel">
+    /* ── TOKENS ──────────────────────────────────── */
+    const T = {
+      bg:    '#1c2b1c',
+      deep:  '#0f1a0f',
+      mid:   '#2d4a2d',
+      green: '#4a7c59',
+      light: '#a8d5a2',
+      cream: '#f0e6d3',
+      beige: '#e8dbc8',
+      gray:  '#6a7a6a',
+      ann:   '#70b880',
+    };
+    const F = "'Caveat', cursive";
+    const DIAG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cline x1='0' y1='22' x2='22' y2='0' stroke='%23406040' stroke-width='0.9'/%3E%3C/svg%3E")`;
+
+    /* ── BASE COMPONENTS ─────────────────────────── */
+    function Blk({ x=0, y=0, w, h, bg=T.mid, border, r=0, style={}, children }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y, width:w, height:h,
+          background:bg, border, borderRadius:r, overflow:'hidden', ...style
+        }}>
+          {children}
+        </div>
+      );
+    }
+
+    function Img({ x=0, y=0, w, h, label='foto', r=0 }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y, width:w, height:h,
+          background:T.mid, backgroundImage:DIAG,
+          border:`1.5px dashed ${T.green}`, borderRadius:r,
+          display:'flex', alignItems:'center', justifyContent:'center'
+        }}>
+          <span style={{fontFamily:F, fontSize:13, color:T.light, textAlign:'center', padding:'4px 10px', lineHeight:1.3}}>
+            📷 {label}
+          </span>
+        </div>
+      );
+    }
+
+    function Txt({ x=0, y=0, text, size=16, color=T.cream, bold=false, maxW=700, opacity=1 }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y,
+          fontFamily:F, fontSize:size, color, fontWeight:bold?700:400,
+          maxWidth:maxW, lineHeight:1.25, opacity
+        }}>
+          {text}
+        </div>
+      );
+    }
+
+    function Lines({ x=0, y=0, w=400, n=3, color=T.gray }) {
+      return (
+        <div style={{position:'absolute', left:x, top:y, width:w}}>
+          {[...Array(n)].map((_,i) => (
+            <div key={i} style={{
+              height:8, borderRadius:4, background:color,
+              opacity:i===n-1?0.35:0.5,
+              width:i===n-1?'60%':'100%', marginBottom:10
+            }}/>
+          ))}
+        </div>
+      );
+    }
+
+    function Btn({ x=0, y=0, w=170, h=46, text, outline=false, r=8 }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y, width:w, height:h,
+          background:outline?'transparent':T.green,
+          border:outline?`1.5px solid ${T.light}`:undefined,
+          borderRadius:r, display:'flex', alignItems:'center', justifyContent:'center'
+        }}>
+          <span style={{fontFamily:F, fontSize:15, color:outline?T.light:T.cream, fontWeight:600}}>
+            {text}
+          </span>
+        </div>
+      );
+    }
+
+    function Inp({ x=0, y=0, w=300, h=46, placeholder='' }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y, width:w, height:h,
+          background:T.deep, border:`1px solid ${T.green}50`,
+          borderRadius:8, display:'flex', alignItems:'center', paddingLeft:14
+        }}>
+          <span style={{fontFamily:F, fontSize:14, color:T.gray}}>{placeholder}</span>
+        </div>
+      );
+    }
+
+    function Ann({ x=0, y=0, text }) {
+      return (
+        <div style={{
+          position:'absolute', left:x, top:y,
+          fontFamily:F, fontSize:12, color:T.ann, fontStyle:'italic', lineHeight:1.4
+        }}>
+          {text}
+        </div>
+      );
+    }
+
+    function NavBar({ mode='logo-left' }) {
+      return (
+        <Blk x={0} y={0} w={1440} h={70} bg={T.deep} style={{borderBottom:`1px solid ${T.mid}`}}>
+          {mode === 'logo-center'
+            ? <>
+                <Txt x={60}  y={23} text="Servicios · Nosotros · Galería" size={14} color={T.beige} opacity={0.8}/>
+                <Txt x={598} y={18} text="AURA BOTANICA" size={22} color={T.light} bold/>
+                <Btn x={1260} y={12} w={120} h={46} text="Cotizar" r={23}/>
+              </>
+            : <>
+                <Txt x={60}  y={20} text="🌿 AURA BOTANICA" size={18} color={T.light} bold/>
+                <Txt x={490} y={24} text="Inicio  ·  Servicios  ·  Nosotros  ·  Galería  ·  Contacto" size={14} color={T.beige} opacity={0.8}/>
+                <Btn x={1260} y={12} w={120} h={46} text="Cotizar" r={23}/>
+              </>
+          }
+        </Blk>
+      );
+    }
+
+    /* ── VARIANT A — Editorial Dark ───────────────
+       Hero: full bleed | texto izq + imagen der
+       Servicios: tarjetas tipo editorial 4-col
+       Calculadora: sección dark integrada
+    ─────────────────────────────────────────────── */
+    function VariantA() {
+      return (
+        <div style={{position:'relative', width:1440, height:2180, background:T.bg, fontFamily:F}}>
+          <NavBar/>
+
+          {/* HERO */}
+          <Blk x={0} y={70} w={1440} h={600} bg={T.deep}>
+            <Txt x={80} y={110} text="Jardines que" size={72} bold/>
+            <Txt x={80} y={190} text="respiran vida." size={72} color={T.light} bold/>
+            <Lines x={80} y={300} w={500} n={3}/>
+            <Btn x={80} y={390} w={190} h={52} text="Ver servicios" r={26}/>
+            <Btn x={290} y={390} w={190} h={52} text="Cotizar →" r={26} outline/>
+            <Txt x={80} y={470} text="✓ Sin químicos  ✓ Composta orgánica  ✓ Metepec & Toluca" size={14} color={T.green}/>
+            <Img x={720} y={20} w={700} h={560} label="jardín hero — imagen principal" r={4}/>
+            <Ann x={1390} y={90} text="full bleed →"/>
+          </Blk>
+
+          {/* SERVICIOS PILL STRIP */}
+          <Blk x={0} y={670} w={1440} h={88} bg={T.mid} style={{display:'flex', alignItems:'center', paddingLeft:80, gap:16}}>
+            {['Diseño de Jardines','Mantenimiento','Composta Orgánica','Poda & Césped','Huertos Domésticos','Asesoría Online'].map((s,i) => (
+              <div key={i} style={{
+                background:T.bg, borderRadius:22, padding:'8px 20px', whiteSpace:'nowrap',
+                fontFamily:F, fontSize:14, color:T.light, border:`1px solid ${T.green}50`
+              }}>{s}</div>
+            ))}
+            <Ann x={-60} y={26} text="← scroll →"/>
+          </Blk>
+
+          {/* NOSOTROS / STATS */}
+          <Blk x={0} y={758} w={1440} h={320} bg={T.bg}>
+            <Txt x={80} y={50} text="¿Por qué Aura Botanica?" size={34} bold/>
+            <Lines x={80} y={110} w={520} n={3}/>
+            {[['30+','clientes satisfechos'],['100%','orgánico natural'],['0','químicos dañinos'],['ODS','11 · 12 · 13']].map(([val, label], i) => (
+              <Blk key={i} x={80+i*320} y={190} w={290} h={110} bg={T.mid} r={12}>
+                <Txt x={24} y={18} text={val} size={40} color={T.light} bold/>
+                <Txt x={24} y={68} text={label} size={15} color={T.beige}/>
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* SERVICIOS CARDS */}
+          <Blk x={0} y={1078} w={1440} h={440} bg={T.deep}>
+            <Txt x={80} y={44} text="Nuestros Servicios" size={36} bold/>
+            <Txt x={1280} y={52} text="Ver todos →" size={15} color={T.green}/>
+            {[
+              ['🌿','Diseño de Jardines','desde $1,800'],
+              ['🥦','Huertos Domésticos','desde $1,200'],
+              ['♻️','Composta Orgánica','desde $800'],
+              ['✂️','Poda & Mantenimiento','desde $600'],
+            ].map(([icon, name, price], i) => (
+              <Blk key={i} x={80+i*326} y={110} w={300} h={290} bg={T.mid} r={12}>
+                <Img x={0} y={0} w={300} h={160} label={`${icon} foto`} r={8}/>
+                <Txt x={20} y={174} text={name} size={18} bold/>
+                <Txt x={20} y={205} text={price} size={15} color={T.light}/>
+                <Lines x={20} y={232} w={260} n={2}/>
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* CALCULADORA */}
+          <Blk x={0} y={1518} w={1440} h={300} bg={T.mid}>
+            <Txt x={80} y={44} text="Calcula tu cotización" size={36} bold/>
+            <Blk x={80} y={110} w={540} h={160} bg={T.bg} r={10}>
+              <Txt x={20} y={16} text="¿Qué servicio?" size={14} color={T.beige}/>
+              <Inp x={20} y={42} w={500} h={40} placeholder="Diseño de jardines ▾"/>
+              <Txt x={20} y={100} text="Tamaño del espacio (m²)" size={14} color={T.beige}/>
+              <Inp x={20} y={122} w={500} h={36} placeholder="──────  50 m²  ──────"/>
+            </Blk>
+            <Blk x={680} y={110} w={680} h={160} bg={T.bg} r={10}>
+              <Txt x={24} y={18} text="Estimado aproximado" size={14} color={T.gray}/>
+              <Txt x={24} y={55} text="$2,400 — $3,200 MXN" size={40} color={T.light} bold/>
+              <Btn x={24} y={118} w={240} h={38} text="Solicitar visita gratuita" r={19}/>
+            </Blk>
+            <Ann x={80} y={278} text="↑ resultado en tiempo real"/>
+          </Blk>
+
+          {/* GALERÍA */}
+          <Blk x={0} y={1818} w={1440} h={280} bg={T.bg}>
+            <Txt x={80} y={36} text="Nuestros proyectos" size={34} bold/>
+            <Img x={80}  y={90} w={440} h={168} label="proyecto A" r={8}/>
+            <Img x={540} y={90} w={264} h={168} label="proyecto B" r={8}/>
+            <Img x={824} y={90} w={264} h={168} label="proyecto C" r={8}/>
+            <Img x={1108} y={90} w={252} h={168} label="proyecto D" r={8}/>
+          </Blk>
+
+          {/* IMPACTO + CTA */}
+          <Blk x={0} y={2098} w={1440} h={82} bg={T.green}>
+            <Txt x={80} y={22} text="♻ 200kg composta generada" size={16} color={T.deep} bold/>
+            <Txt x={400} y={22} text="💧 40% agua ahorrada" size={16} color={T.deep} bold/>
+            <Txt x={680} y={22} text="🌱 50+ jardines sustentables" size={16} color={T.deep} bold/>
+            <Btn x={1180} y={16} w={200} h={50} text="Registrarme →" r={25}/>
+          </Blk>
+        </div>
+      );
+    }
+
+    /* ── VARIANT B — Split Signature ──────────────
+       Hero: 50/50 | texto izq, imagen der a full height
+       Servicios: grid 3-col de tarjetas
+       Calculadora: pasos tipo acordeón
+    ─────────────────────────────────────────────── */
+    function VariantB() {
+      return (
+        <div style={{position:'relative', width:1440, height:2180, background:T.bg, fontFamily:F}}>
+          <NavBar mode="logo-center"/>
+
+          {/* HERO SPLIT */}
+          <Blk x={0} y={70} w={720} h={620} bg={T.deep}>
+            <Txt x={80} y={100} text="Tu jardín," size={68} bold/>
+            <Txt x={80} y={175} text="nuestra misión." size={68} color={T.light} bold/>
+            <Lines x={80} y={285} w={540} n={3}/>
+            <Btn x={80} y={390} w={200} h={52} text="Explorar servicios" r={6}/>
+            <Btn x={300} y={390} w={180} h={52} text="Cotizar ahora" r={6} outline/>
+            <Txt x={80} y={468} text="✓ Composta propia   ✓ Sin agroquímicos   ✓ Garantía" size={14} color={T.green}/>
+          </Blk>
+          <Img x={720} y={70} w={720} h={620} label="jardín — imagen a full height" r={0}/>
+          <Ann x={1390} y={350} text="full height →"/>
+
+          {/* BRAND STRIP */}
+          <Blk x={0} y={690} w={1440} h={90} bg={T.mid} style={{display:'flex', alignItems:'center', justifyContent:'center'}}>
+            <Txt x={0} y={0} text="Jardinería sustentable · Composta de residuos orgánicos · Cero químicos · Metepec & Toluca" size={20} color={T.cream} bold style={{position:'static'}}/>
+          </Blk>
+
+          {/* SERVICIOS GRID 3-COL */}
+          <Blk x={0} y={780} w={1440} h={500} bg={T.bg}>
+            <Txt x={80} y={44} text="¿Qué hacemos?" size={36} bold/>
+            {[
+              ['🌿','Diseño de Jardines','Espacios verdes únicos para tu hogar o negocio.','desde $1,800'],
+              ['🥦','Huertos Domésticos','Tu propio huerto con técnicas ecológicas.','desde $1,200'],
+              ['♻️','Composta Orgánica','Transformamos residuos en nutrientes naturales.','desde $800'],
+              ['✂️','Poda & Mantenimiento','Visitas periódicas sin daño al ambiente.','desde $600'],
+              ['💧','Sistemas de Riego','Instalación eficiente para ahorrar agua.','desde $1,500'],
+              ['💬','Asesoría Online','Consultas personalizadas para tus plantas.','desde $300'],
+            ].map(([icon, title, desc, price], i) => (
+              <Blk key={i} x={80+(i%3)*440} y={110+Math.floor(i/3)*220} w={410} h={200} bg={T.mid} r={12}>
+                <Txt x={20} y={20} text={`${icon}  ${title}`} size={18} bold/>
+                <Lines x={20} y={58} w={370} n={2}/>
+                <Txt x={20} y={148} text={price} size={16} color={T.light} bold/>
+                <Txt x={310} y={150} text="Ver más →" size={14} color={T.green}/>
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* BENEFITS ALTERNATING */}
+          <Blk x={0} y={1280} w={1440} h={300} bg={T.deep}>
+            <Img x={60} y={36} w={560} h={228} label="trabajo real — foto" r={10}/>
+            <Txt x={700} y={40} text="Sustentabilidad en cada visita" size={30} bold/>
+            <Lines x={700} y={100} w={660} n={4}/>
+            <Txt x={700} y={220} text="✓ Composta de residuos   ✓ Riego eficiente   ✓ Sin químicos" size={14} color={T.light}/>
+          </Blk>
+
+          {/* CALCULADORA ACORDEÓN */}
+          <Blk x={0} y={1580} w={1440} h={320} bg={T.mid}>
+            <Txt x={80} y={40} text="Cotizador rápido" size={34} bold/>
+            {['¿Qué servicio necesitas?', 'Tamaño del espacio', 'Frecuencia de visitas'].map((step, i) => (
+              <Blk key={i} x={80} y={108+i*60} w={620} h={50} bg={T.bg} r={8} style={{display:'flex', alignItems:'center'}}>
+                <Txt x={20} y={14} text={`${i+1}. ${step}`} size={16} color={T.light}/>
+                <Txt x={570} y={15} text="▼" size={16} color={T.green}/>
+              </Blk>
+            ))}
+            <Blk x={780} y={108} w={580} h={182} bg={T.bg} r={12}>
+              <Txt x={24} y={18} text="Cotización estimada" size={15} color={T.gray}/>
+              <Txt x={24} y={56} text="$1,600 — $2,400 MXN" size={38} color={T.light} bold/>
+              <Txt x={24} y={112} text="Incluye evaluación inicial gratuita" size={14} color={T.gray}/>
+              <Btn x={24} y={142} w={240} h={38} text="Confirmar y agendar" r={19}/>
+            </Blk>
+          </Blk>
+
+          {/* GALERÍA FILMSTRIP */}
+          <Blk x={0} y={1900} w={1440} h={180} bg={T.bg}>
+            <Txt x={80} y={28} text="Galería de proyectos" size={28} bold/>
+            {[0,1,2,3,4,5].map(i => (
+              <Img key={i} x={80+i*230} y={74} w={210} h={90} r={8}/>
+            ))}
+            <Ann x={80} y={172} text="← scroll horizontal →"/>
+          </Blk>
+
+          {/* IMPACTO + CTA FOOTER */}
+          <Blk x={0} y={2080} w={1440} h={100} bg={T.green}>
+            <Txt x={80} y={28} text="¿Listo para transformar tu jardín?" size={30} bold color={T.deep}/>
+            <Btn x={960} y={22} w={200} h={52} text="Registrarme" r={26}/>
+            <Btn x={1180} y={22} w={200} h={52} text="Hablar con asesor" r={26} outline/>
+          </Blk>
+        </div>
+      );
+    }
+
+    /* ── VARIANT C — Bento Premium ────────────────
+       Nav: flotante con bordes redondeados (pill)
+       Hero: celdas bento irregulares
+       Servicios: lista elegante 2-col + imagen
+       Calculadora: wizard paso a paso
+    ─────────────────────────────────────────────── */
+    function VariantC() {
+      return (
+        <div style={{position:'relative', width:1440, height:2180, background:T.bg, fontFamily:F}}>
+          {/* NAV FLOTANTE */}
+          <Blk x={40} y={20} w={1360} h={58} bg={`${T.deep}ee`} r={29} style={{border:`1px solid ${T.mid}`}}>
+            <Txt x={30} y={16} text="🌿 AURA BOTANICA" size={17} color={T.light} bold/>
+            <Txt x={480} y={20} text="Servicios  ·  Nosotros  ·  Galería  ·  Contacto" size={14} color={T.beige} opacity={0.8}/>
+            <Btn x={1190} y={7} w={150} h={44} text="Cotizar gratis" r={22}/>
+          </Blk>
+          <Ann x={44} y={82} text="↑ nav flotante tipo pill"/>
+
+          {/* BENTO HERO */}
+          <Blk x={40} y={96} w={1360} h={600} bg="transparent">
+            {/* Celda grande — título */}
+            <Blk x={0} y={0} w={700} h={380} bg={T.mid} r={16}>
+              <Txt x={40} y={55} text="Jardines que" size={62} bold/>
+              <Txt x={40} y={130} text="cuidan el planeta" size={62} color={T.light} bold/>
+              <Lines x={40} y={228} w={580} n={2}/>
+              <Btn x={40} y={310} w={170} h={48} text="Descubrir más" r={24}/>
+            </Blk>
+            {/* Imagen grande */}
+            <Img x={720} y={0} w={640} h={380} label="jardín — imagen principal bento" r={16}/>
+            {/* Celdas inferiores */}
+            <Blk x={0} y={400} w={210} h={180} bg={T.green} r={16} style={{display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:4}}>
+              <Txt x={0} y={0} text="30+" size={50} color={T.deep} bold style={{position:'static', textAlign:'center', lineHeight:1}}/>
+              <Txt x={0} y={0} text="clientes" size={16} color={T.deep} style={{position:'static', textAlign:'center'}}/>
+            </Blk>
+            <Blk x={230} y={400} w={450} h={180} bg={T.mid} r={16}>
+              <Txt x={24} y={22} text="Cotizador rápido" size={20} bold/>
+              <Inp x={24} y={58} w={400} h={40} placeholder="¿Qué servicio necesitas?"/>
+              <Btn x={24} y={118} w={190} h={40} text="Ver precio →" r={20}/>
+            </Blk>
+            <Blk x={700} y={400} w={300} h={180} bg={T.deep} r={16}>
+              <Txt x={24} y={22} text="100%" size={50} color={T.light} bold/>
+              <Txt x={24} y={80} text="orgánico" size={20}/>
+              <Txt x={24} y={112} text="sin agroquímicos" size={14} color={T.gray}/>
+            </Blk>
+            <Img x={1020} y={400} w={340} h={180} label="huerto urbano" r={16}/>
+          </Blk>
+          <Ann x={44} y={700} text="↑ celdas bento irregulares — cada celda tiene función propia"/>
+
+          {/* SERVICIOS LISTA ELEGANTE */}
+          <Blk x={40} y={740} w={1360} h={440} bg={T.mid} r={20}>
+            <Txt x={40} y={40} text="Nuestros servicios" size={34} bold/>
+            {[
+              ['🌿','Diseño de Jardines','Espacios verdes únicos','$1,800+'],
+              ['🥦','Huertos Domésticos','Tu propio huerto eco','$1,200+'],
+              ['♻️','Composta Orgánica','De residuos a nutrientes','$800+'],
+              ['✂️','Poda & Mantenimiento','Visitas periódicas','$600+'],
+              ['💧','Sistemas de Riego','Ahorro hídrico eficiente','$1,500+'],
+              ['💬','Asesoría Online','Consultas personalizadas','$300+'],
+            ].map(([icon, title, sub, price], i) => (
+              <Blk key={i} x={40} y={108+i*52} w={780} h={44} bg="transparent" style={{borderBottom:`1px solid ${T.bg}30`}}>
+                <Txt x={0} y={12} text={`${icon}  ${title}`} size={18}/>
+                <Txt x={290} y={14} text={sub} size={14} color={T.gray}/>
+                <Txt x={650} y={12} text={price} size={16} color={T.light} bold/>
+              </Blk>
+            ))}
+            <Img x={880} y={40} w={440} h={380} label="foto servicios" r={12}/>
+          </Blk>
+
+          {/* IMPACTO + GALERÍA */}
+          <Blk x={40} y={1220} w={660} h={360} bg={T.green} r={16}>
+            <Txt x={40} y={36} text="Huella ambiental" size={28} bold color={T.deep}/>
+            {[['♻ 200kg','composta'],['💧 40%','agua ahorrada'],['🌍 ODS 12','consumo responsable'],['🌱 50+','jardines eco']].map(([v, l], i) => (
+              <Blk key={i} x={40+(i%2)*280} y={120+Math.floor(i/2)*110} w={240} h={90} bg={`${T.deep}25`} r={12}>
+                <Txt x={16} y={14} text={v} size={24} color={T.deep} bold/>
+                <Txt x={16} y={50} text={l} size={14} color={T.deep}/>
+              </Blk>
+            ))}
+          </Blk>
+          <Blk x={720} y={1220} w={680} h={360} bg={T.mid} r={16}>
+            <Txt x={30} y={24} text="Proyectos recientes" size={26} bold/>
+            <Img x={30} y={68} w={310} h={270} label="proyecto A" r={10}/>
+            <Img x={360} y={68} w={290} h={130} label="proyecto B" r={10}/>
+            <Img x={360} y={208} w={290} h={130} label="proyecto C" r={10}/>
+          </Blk>
+
+          {/* CALCULATOR WIZARD */}
+          <Blk x={40} y={1622} w={1360} h={270} bg={T.deep} r={20}>
+            <Txt x={60} y={38} text="Calculadora de cotización" size={32} bold/>
+            {['1 · Servicio','2 · Espacio','3 · Frecuencia','4 · Resultado'].map((step, i) => (
+              <Blk key={i} x={60+i*320} y={106} w={296} h={120} bg={i===3?T.green:T.mid} r={12}>
+                <Txt x={20} y={16} text={step} size={16} color={i===3?T.deep:T.light} bold/>
+                {i < 3
+                  ? <Inp x={20} y={50} w={256} h={40} placeholder="Seleccionar ▾"/>
+                  : <>
+                      <Txt x={20} y={50} text="$1,600 — $2,400" size={22} color={T.deep} bold/>
+                      <Btn x={20} y={84} w={180} h={30} text="Solicitar →" r={15}/>
+                    </>
+                }
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* CONTACTO MINIMALISTA */}
+          <Blk x={40} y={1934} w={1360} h={220} bg={T.mid} r={20}>
+            <Txt x={0} y={36} text="¿Empezamos?" size={48} bold style={{position:'static', textAlign:'center', width:'100%'}}/>
+            <Inp x={280} y={112} w={360} h={48} placeholder="Tu nombre"/>
+            <Inp x={660} y={112} w={360} h={48} placeholder="Correo electrónico"/>
+            <Btn x={1040} y={112} w={240} h={48} text="Registrarme →" r={24}/>
+          </Blk>
+          <Ann x={44} y={2158} text="↑ form mínimo — más campos en la página /contacto"/>
+        </div>
+      );
+    }
+
+    /* ── PÁGINA: Cotizador Interactivo ────────────── */
+    function PageCalc() {
+      return (
+        <div style={{position:'relative', width:1440, height:1500, background:T.bg, fontFamily:F}}>
+          <NavBar/>
+          <Blk x={0} y={70} w={1440} h={160} bg={T.mid}>
+            <Txt x={80} y={52} text="Calcula tu cotización" size={52} bold/>
+            <Lines x={80} y={136} w={500} n={1}/>
+          </Blk>
+
+          {/* STEPS NAV */}
+          <Blk x={0} y={230} w={1440} h={72} bg={T.deep}>
+            {['Servicio','Espacio','Frecuencia','Extras','Resultado'].map((s, i) => (
+              <Blk key={i} x={80+i*260} y={16} w={230} h={40} bg={i===0?T.green:T.mid} r={20}>
+                <Txt x={0} y={10} text={`${i+1}. ${s}`} size={16} color={i===0?T.deep:T.light} bold maxW={230} style={{textAlign:'center', width:'100%', position:'static'}}/>
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* STEP CONTENT */}
+          <Blk x={80} y={342} w={860} h={880} bg={T.mid} r={16}>
+            <Txt x={40} y={40} text="¿Qué servicio necesitas?" size={28} bold/>
+            {[
+              ['🌿','Diseño de Jardines','Diseño y planificación de espacios verdes','desde $1,800'],
+              ['🥦','Huertos Domésticos','Implementación de huertos eco en casa','desde $1,200'],
+              ['♻️','Composta Orgánica','Compostaje de residuos de cocina','desde $800'],
+              ['✂️','Poda & Mantenimiento','Visitas periódicas de mantenimiento','desde $600'],
+              ['💧','Sistemas de Riego','Instalación de riego eficiente','desde $1,500'],
+              ['💬','Asesoría Online','Consulta personalizada en video','desde $300'],
+            ].map(([icon, title, sub, price], i) => (
+              <Blk key={i} x={40} y={110+i*108} w={780} h={92} bg={i===0?`${T.green}35`:T.bg} r={12}
+                style={{border: i===0?`2px solid ${T.green}`:`1px solid ${T.mid}`}}>
+                <Txt x={20} y={18} text={`${icon}  ${title}`} size={20} bold={i===0}/>
+                <Txt x={20} y={48} text={sub} size={14} color={T.gray}/>
+                <Txt x={630} y={20} text={price} size={17} color={T.light} bold/>
+                {i===0 && <Txt x={750} y={22} text="✓" size={22} color={T.green}/>}
+              </Blk>
+            ))}
+          </Blk>
+
+          {/* SIDEBAR RESUMEN */}
+          <Blk x={980} y={342} w={380} h={500} bg={T.mid} r={16}>
+            <Txt x={30} y={30} text="Resumen de cotización" size={22} bold/>
+            <Blk x={30} y={76} w={320} h={1} bg={T.green}/>
+            <Txt x={30} y={94} text="Servicio seleccionado:" size={14} color={T.gray}/>
+            <Txt x={30} y={118} text="Diseño de Jardines" size={18}/>
+            <Txt x={30} y={168} text="Espacio: —" size={14} color={T.gray}/>
+            <Txt x={30} y={200} text="Frecuencia: —" size={14} color={T.gray}/>
+            <Blk x={30} y={248} w={320} h={1} bg={T.green}/>
+            <Txt x={30} y={268} text="Precio estimado:" size={14} color={T.gray}/>
+            <Txt x={30} y={300} text="$— — $— MXN" size={30} color={T.light} bold/>
+            <Btn x={30} y={432} w={320} h={52} text="Solicitar visita gratuita" r={26}/>
+          </Blk>
+
+          {/* BENEFITS SIDEBAR */}
+          <Blk x={980} y={882} w={380} h={300} bg={T.green} r={16}>
+            <Txt x={30} y={30} text="¿Por qué cotizar con nosotros?" size={20} bold color={T.deep}/>
+            {['✓ Evaluación inicial sin costo','✓ Presupuesto en 24 hrs','✓ Sin compromiso de contratación','✓ Asesoría incluida en la visita'].map((item, i) => (
+              <Txt key={i} x={30} y={90+i*52} text={item} size={17} color={T.deep} bold/>
+            ))}
+          </Blk>
+
+          {/* NAV BUTTONS */}
+          <Btn x={80} y={1280} w={180} h={50} text="← Anterior" outline r={25}/>
+          <Btn x={740} y={1280} w={200} h={50} text="Siguiente → Espacio" r={25}/>
+        </div>
+      );
+    }
+
+    /* ── PÁGINA: Contacto / Registro ─────────────── */
+    function PageContact() {
+      return (
+        <div style={{position:'relative', width:1440, height:1320, background:T.bg, fontFamily:F}}>
+          <NavBar/>
+          <Blk x={0} y={70} w={1440} h={150} bg={T.mid}>
+            <Txt x={80} y={44} text="Comienza tu jardín sustentable" size={44} bold/>
+            <Txt x={80} y={108} text="Regístrate y recibe una asesoría inicial gratuita" size={18} color={T.gray}/>
+          </Blk>
+
+          {/* FORM */}
+          <Blk x={80} y={268} w={700} h={860} bg={T.mid} r={16}>
+            <Txt x={40} y={40} text="Tus datos" size={26} bold/>
+            {[
+              ['Nombre completo', 100],
+              ['Correo electrónico', 192],
+              ['Teléfono / WhatsApp', 284],
+            ].map(([ph, top]) => (
+              <Inp key={ph} x={40} y={top} w={620} h={52} placeholder={ph}/>
+            ))}
+            <Txt x={40} y={368} text="Tipo de servicio" size={16} color={T.beige}/>
+            <Inp x={40} y={396} w={620} h={52} placeholder="Seleccionar servicio que me interesa ▾"/>
+            <Txt x={40} y={468} text="Tamaño del espacio aproximado" size={16} color={T.beige}/>
+            <Inp x={40} y={496} w={620} h={52} placeholder="Ej: 50 m² — jardín trasero"/>
+            <Txt x={40} y={568} text="Cuéntanos sobre tu espacio" size={16} color={T.beige}/>
+            <Blk x={40} y={596} w={620} h={120} bg={T.deep} r={8} style={{border:`1px solid ${T.green}40`}}>
+              <Txt x={14} y={16} text="Describe tu jardín, necesidades y expectativas..." size={14} color={T.gray}/>
+            </Blk>
+            <Txt x={40} y={736} text="¿Cómo nos encontraste?" size={16} color={T.beige}/>
+            <Inp x={40} y={762} w={620} h={52} placeholder="Redes sociales · Recomendación · Búsqueda ▾"/>
+            <Btn x={40} y={830} w={620} h={54} text="Enviar y solicitar asesoría gratuita →" r={27}/>
+          </Blk>
+
+          {/* SIDEBAR INFO */}
+          <Blk x={840} y={268} w={520} h={430} bg={T.mid} r={16}>
+            <Txt x={40} y={36} text="También puedes contactarnos" size={22} bold/>
+            {[
+              ['📍','Metepec & Toluca, Edo. México'],
+              ['📱','WhatsApp: 722 XXX XXXX'],
+              ['✉️','info@aurabotanica.mx'],
+              ['⏰','Lun–Sáb  8:00 – 18:00'],
+            ].map(([icon, text], i) => (
+              <Txt key={i} x={40} y={110+i*64} text={`${icon}  ${text}`} size={17} color={T.beige}/>
+            ))}
+            <Img x={40} y={318} w={440} h={88} label="mapa Metepec / Toluca" r={8}/>
+          </Blk>
+
+          <Blk x={840} y={730} w={520} h={340} bg={T.green} r={16}>
+            <Txt x={40} y={34} text="¿Por qué registrarte?" size={22} bold color={T.deep}/>
+            {[
+              '✓ Asesoría inicial sin costo',
+              '✓ Cotización personalizada en 24 hrs',
+              '✓ Seguimiento de tu proyecto en línea',
+              '✓ Descuentos por contrato mensual',
+            ].map((item, i) => (
+              <Txt key={i} x={40} y={98+i*56} text={item} size={17} color={T.deep} bold/>
+            ))}
+          </Blk>
+
+          <Ann x={80} y={1136} text="Sin backend — el formulario valida en cliente y muestra confirmación"/>
+        </div>
+      );
+    }
+
+    /* ── APP ─────────────────────────────────────── */
+    function App() {
+      const { DesignCanvas, DCSection, DCArtboard } = window;
+      return (
+        <DesignCanvas>
+          <DCSection id="home-variants" title="Variantes de Página Principal — Home">
+            <DCArtboard id="va" label="A — Editorial Dark" width={1440} height={2180}>
+              <VariantA/>
+            </DCArtboard>
+            <DCArtboard id="vb" label="B — Split Signature" width={1440} height={2180}>
+              <VariantB/>
+            </DCArtboard>
+            <DCArtboard id="vc" label="C — Bento Premium" width={1440} height={2180}>
+              <VariantC/>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="key-pages" title="Páginas Clave">
+            <DCArtboard id="calc" label="Cotizador Interactivo" width={1440} height={1500}>
+              <PageCalc/>
+            </DCArtboard>
+            <DCArtboard id="contact" label="Contacto / Registro" width={1440} height={1320}>
+              <PageContact/>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
